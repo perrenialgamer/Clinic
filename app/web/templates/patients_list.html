@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Patients</h1>
+  <button onclick="document.getElementById('newPatient').classList.toggle('hidden')"
+          class="bg-slate-900 text-white px-4 py-2 rounded text-sm hover:bg-slate-700">+ New patient</button>
+</div>
+
+<div id="newPatient" class="hidden bg-white rounded-xl shadow-sm p-6 mb-6">
+  <h2 class="font-semibold mb-3">Add patient</h2>
+  <form method="post" action="/patients/new" class="grid grid-cols-2 gap-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+    <input name="name" required placeholder="Full name *" class="border rounded px-3 py-2"/>
+    <input name="contact" placeholder="Phone" class="border rounded px-3 py-2"/>
+    <input name="age" type="number" min="0" max="130" placeholder="Age" class="border rounded px-3 py-2"/>
+    <select name="gender" class="border rounded px-3 py-2">
+      <option value="">Gender…</option><option value="male">Male</option>
+      <option value="female">Female</option><option value="other">Other</option>
+    </select>
+    <input name="email" type="email" placeholder="Email" class="border rounded px-3 py-2"/>
+    <input name="address" placeholder="Address" class="border rounded px-3 py-2"/>
+    <textarea name="allergies" placeholder="Allergies" class="border rounded px-3 py-2 col-span-1"></textarea>
+    <textarea name="medical_history" placeholder="Medical history" class="border rounded px-3 py-2 col-span-1"></textarea>
+    <div class="col-span-2">
+      <button class="bg-emerald-600 text-white px-4 py-2 rounded text-sm hover:bg-emerald-500">Save</button>
+    </div>
+  </form>
+</div>
+
+<form method="get" action="/patients" class="mb-4">
+  <input name="q" value="{{ q or '' }}" placeholder="Search by name, phone or email…"
+         class="w-full md:w-96 border rounded px-3 py-2"/>
+</form>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 border-b"><tr>
+      <th class="text-left px-4 py-3">Name</th><th class="text-left">Age</th>
+      <th class="text-left">Gender</th><th class="text-left">Contact</th>
+      <th class="text-left">Registered</th></tr></thead>
+    <tbody>
+      {% for p in patients %}
+      <tr class="border-b last:border-0 hover:bg-slate-50">
+        <td class="px-4 py-3"><a class="text-blue-600 hover:underline font-medium" href="/patients/{{ p.id }}">{{ p.name }}</a></td>
+        <td>{{ p.age or '—' }}</td>
+        <td class="capitalize">{{ p.gender.value if p.gender else '—' }}</td>
+        <td>{{ p.contact or '—' }}</td>
+        <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">No patients found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-xs text-slate-400 mt-2">{{ total }} patient(s) total.</p>
+{% endblock %}

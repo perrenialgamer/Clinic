@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ clinic_name }}{% endblock %} · {{ clinic_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+{% if current_user %}
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-60 bg-slate-900 text-slate-200 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-700">
+      <div class="text-lg font-semibold text-white">🦷 {{ clinic_name }}</div>
+      <div class="text-xs text-slate-400">PMS v{{ app_version }}</div>
+    </div>
+    <nav class="flex-1 px-2 py-3 space-y-1 text-sm">
+      {% set nav = [
+        ('/dashboard','Dashboard','📊', 'receptionist'),
+        ('/patients','Patients','👥', 'receptionist'),
+        ('/appointments','Appointments','📅', 'receptionist'),
+        ('/messaging','Messaging','💬', 'receptionist'),
+        ('/ai','AI Assistant','🤖', 'doctor'),
+        ('/users','Users','🔑', 'admin'),
+        ('/expenses','Expenses','💰', 'admin'),
+      ] %}
+      {% for path,label,icon,minrole in nav %}
+        {% if can_see(minrole) %}
+        <a href="{{ path }}"
+           class="flex items-center gap-2 px-3 py-2 rounded hover:bg-slate-700
+                  {% if request.url.path.startswith(path) %}bg-slate-700 text-white{% endif %}">
+          <span>{{ icon }}</span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="px-4 py-3 border-t border-slate-700 text-xs">
+      <div class="text-white font-medium">{{ current_user.name }}</div>
+      <div class="text-slate-400 capitalize">{{ current_user.role.value }}</div>
+      <form method="post" action="/logout" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+        <button class="text-rose-300 hover:text-rose-200">Log out →</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 overflow-x-hidden">
+    <div class="px-8 py-6">
+      {% if flash %}
+        <div class="mb-4 px-4 py-2 rounded bg-emerald-100 text-emerald-800 text-sm">{{ flash }}</div>
+      {% endif %}
+      {% if error %}
+        <div class="mb-4 px-4 py-2 rounded bg-rose-100 text-rose-800 text-sm">{{ error }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+  {% block guest %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

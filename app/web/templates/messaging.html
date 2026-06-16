@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Messaging{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-1">Patient messaging</h1>
+<p class="text-slate-500 mb-6 text-sm">Backend: <b class="capitalize">{{ backend }}</b>
+  {% if backend == 'console' %}<span class="text-amber-600">— messages are logged, not delivered. Configure SMTP/Twilio in <code>.env</code>.</span>{% endif %}
+</p>
+
+<div class="bg-white rounded-xl shadow-sm p-6 max-w-xl">
+  <form method="post" action="/messaging/send" class="space-y-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+    <div class="flex gap-2">
+      <select name="channel" class="border rounded px-3 py-2 text-sm">
+        <option value="whatsapp">WhatsApp</option><option value="sms">SMS</option>
+        <option value="email">Email</option>
+      </select>
+      <input name="to" required placeholder="Phone or email" class="border rounded px-3 py-2 text-sm flex-1"/>
+    </div>
+    <select onchange="document.getElementById('body').value=this.value" class="border rounded px-3 py-2 text-sm w-full">
+      <option value="">— Pick a template —</option>
+      {% for key, text in templates.items() %}
+      <option value="{{ text.replace('{clinic}', clinic_name) }}">{{ key }}</option>
+      {% endfor %}
+    </select>
+    <textarea id="body" name="body" required rows="4" placeholder="Message…" class="border rounded px-3 py-2 text-sm w-full"></textarea>
+    <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm hover:bg-slate-700">Send</button>
+  </form>
+  {% if result %}
+  <div class="mt-4 text-sm px-3 py-2 rounded bg-slate-50">
+    Status: <b>{{ result.status }}</b> via {{ result.backend }}{% if result.detail %} — {{ result.detail }}{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

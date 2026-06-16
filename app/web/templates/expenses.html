@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Expenses</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+  <div class="bg-white rounded-xl shadow-sm p-6 md:col-span-1">
+    <h2 class="font-semibold mb-3">Record expense</h2>
+    <form method="post" action="/expenses/new" class="space-y-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+      <input name="amount" type="number" step="0.01" min="0.01" required placeholder="Amount *" class="border rounded px-3 py-2 w-full"/>
+      <select name="category" class="border rounded px-3 py-2 w-full">
+        {% for c in ['salary','rent','materials','equipment','utilities','marketing','other'] %}
+        <option value="{{ c }}" class="capitalize">{{ c }}</option>{% endfor %}
+      </select>
+      <input name="description" placeholder="Description" class="border rounded px-3 py-2 w-full"/>
+      <input name="spent_on" type="date" required class="border rounded px-3 py-2 w-full"/>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm hover:bg-slate-700">Save</button>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm p-6 md:col-span-2">
+    <h2 class="font-semibold mb-3">Summary</h2>
+    <div class="text-3xl font-bold text-rose-600 mb-3">{{ summary.total | money }}</div>
+    <div class="grid grid-cols-2 gap-2 text-sm">
+      {% for cat, amt in summary.by_category.items() %}
+      <div class="flex justify-between border-b py-1"><span class="capitalize">{{ cat }}</span><span>{{ amt | money }}</span></div>
+      {% else %}<div class="text-slate-400">No expenses recorded.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 border-b"><tr>
+      <th class="text-left px-4 py-3">Date</th><th class="text-left">Category</th>
+      <th class="text-left">Description</th><th class="text-right px-4">Amount</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr class="border-b last:border-0">
+        <td class="px-4 py-3">{{ e.spent_on }}</td>
+        <td class="capitalize">{{ e.category.value }}</td>
+        <td>{{ e.description or '—' }}</td>
+        <td class="text-right px-4">{{ e.amount | money }}</td>
+      </tr>
+      {% else %}<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">No expenses.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

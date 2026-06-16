@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-1">AI Assistant</h1>
+<p class="text-slate-500 mb-6 text-sm">
+  Provider: <b class="capitalize">{{ provider }}</b>.
+  {% if provider == 'null' %}<span class="text-amber-600">No API key configured — responses are placeholders. Add a key in <code>.env</code>.</span>{% endif %}
+</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="bg-white rounded-xl shadow-sm p-5">
+    <h2 class="font-semibold mb-3">Case suggestion</h2>
+    <form method="post" action="/ai/case" class="space-y-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+      <textarea name="symptoms" required placeholder="Symptoms…" class="border rounded px-3 py-2 text-sm w-full"></textarea>
+      <textarea name="findings" placeholder="Clinical findings (optional)" class="border rounded px-3 py-2 text-sm w-full"></textarea>
+      <button class="bg-slate-900 text-white px-3 py-1.5 rounded text-sm hover:bg-slate-700">Ask AI</button>
+    </form>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm p-5">
+    <h2 class="font-semibold mb-3">Validate prescription</h2>
+    <form method="post" action="/ai/validate" class="space-y-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+      <textarea name="prescription_text" required placeholder="Prescription text…" class="border rounded px-3 py-2 text-sm w-full"></textarea>
+      <textarea name="patient_context" placeholder="Patient context (allergies, age…)" class="border rounded px-3 py-2 text-sm w-full"></textarea>
+      <button class="bg-slate-900 text-white px-3 py-1.5 rounded text-sm hover:bg-slate-700">Check</button>
+    </form>
+  </div>
+  {% if can_see('admin') %}
+  <div class="bg-white rounded-xl shadow-sm p-5">
+    <h2 class="font-semibold mb-3">Marketing content</h2>
+    <form method="post" action="/ai/content" class="space-y-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+      <input name="topic" required placeholder="Topic e.g. teeth whitening" class="border rounded px-3 py-2 text-sm w-full"/>
+      <select name="channel" class="border rounded px-3 py-2 text-sm w-full">
+        <option value="instagram">Instagram</option><option value="facebook">Facebook</option>
+        <option value="whatsapp">WhatsApp</option>
+      </select>
+      <button class="bg-slate-900 text-white px-3 py-1.5 rounded text-sm hover:bg-slate-700">Generate</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if result %}
+<div class="bg-white rounded-xl shadow-sm p-5 mt-6">
+  <h2 class="font-semibold mb-2">AI response <span class="text-xs text-slate-400">({{ result.provider }} · {{ result.model }})</span></h2>
+  <pre class="whitespace-pre-wrap text-sm bg-slate-50 p-4 rounded">{{ result.content }}</pre>
+  <p class="text-xs text-amber-600 mt-2">{{ result.disclaimer }}</p>
+</div>
+{% endif %}
+{% endblock %}

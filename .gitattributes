@@ -1,0 +1,10 @@
+# Normalize line endings: text files use LF in the repository.
+* text=auto eol=lf
+
+# Treat these as binary (never modify).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.db binary
